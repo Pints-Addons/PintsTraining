@@ -1,5 +1,9 @@
 Pint's Class Training - Changelog
 
+v1.2.3
+- Druids: bear spells (Demoralizing Roar, Maul, Growl, Bash, Swipe...) wait under "After the Bear Form quest" until you
+  have Bear Form, instead of showing as Available Now - the trainer won't teach them before then.
+
 v1.2.2
 - Hunters can use thrown weapons after all (a hunter trained Thrown in game): they're suggested and counted as
   usable for hunters again, as before the last version.

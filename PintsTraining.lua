@@ -46,6 +46,7 @@ local function SpellIcon(id)
 end
 local SECTIONS = {
 	{ key = "now", title = "Available Now", color = "|cff20ff20" },
+	{ key = "form", title = "After the Bear Form quest", color = "|cffff9020" },
 	{ key = "soon", title = "Coming Soon", color = "|cff66bbff" },
 	{ key = "later", title = "Not Yet Available", color = "|cffff3030" },
 	{ key = "ignored", title = "Ignored", color = "|cff888888" },
@@ -76,7 +77,11 @@ function PT.Collect()
 	end
 	local level = UnitLevel("player")
 	local myFaction = UnitFactionGroup("player") == "Horde" and 2 or 1
-	local out = { now = {}, soon = {}, later = {}, unavail = {}, ignored = {}, known = {} }
+	local out = { now = {}, form = {}, soon = {}, later = {}, unavail = {}, ignored = {}, known = {} }
+	-- druids: bear spells can't be learned until Bear Form is (it comes from a quest at level 10, not the trainer)
+	local BEAR = { ["Demoralizing Roar"] = true, ["Maul"] = true, ["Growl"] = true, ["Enrage"] = true, ["Bash"] = true, ["Swipe"] = true,
+		["Feral Charge"] = true, ["Challenging Roar"] = true, ["Frenzied Regeneration"] = true }
+	local noBear = class == "DRUID" and not (Known(5487) or Known(9634))
 	for _, e in ipairs(list) do
 		local id, lvl, cost, req, fac, rank = e[1], e[2], e[3], e[4], e[5], e[6]
 		if (fac == 0 or fac == myFaction) and (req == 0 or Known(req)) then
@@ -86,6 +91,7 @@ function PT.Collect()
 			elseif not GameName(id) and not item.name then
 				-- (not shown)
 			elseif cdb.ignored[id] then table.insert(out.ignored, item)
+			elseif noBear and BEAR[item.name or GameName(id) or SpellName(id)] and lvl <= level + db.soon then table.insert(out.form, item)
 			elseif lvl <= level then table.insert(out.now, item)
 			elseif lvl <= level + db.soon then table.insert(out.soon, item)
 			else table.insert(out.later, item) end
